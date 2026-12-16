@@ -7,6 +7,10 @@ Construye una aplicación en tiempo real con React utilizando AJAX, REST, websoc
 Proyecto de aprendizaje de Códica: https://app.codica.la/programs/fullstack-javascript
 Así debería funcionar: https://files.hexlet.app/a/t5ihxq
 
+## Demo
+
+Aplicación desplegada en Render: https://fullstack-javascript-project-139-vlxf.onrender.com
+
 ## Stack
 
 - JavaScript
