@@ -1,7 +1,17 @@
-import { Button, Container, Paper, PasswordInput, TextInput, Title } from '@mantine/core'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Alert, Button, Container, Paper, PasswordInput, TextInput, Title,
+} from '@mantine/core'
 import { useForm } from '@mantine/form'
+import useAuthStore from '../store/authStore.js'
 
 const LoginPage = () => {
+  const logIn = useAuthStore((state) => state.logIn)
+  const navigate = useNavigate()
+  const [authError, setAuthError] = useState(null)
+  const [loading, setLoading] = useState(false)
+
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: {
@@ -10,8 +20,34 @@ const LoginPage = () => {
     },
   })
 
-  // El envío se implementará más adelante
-  const handleSubmit = () => {}
+  const handleSubmit = async (values) => {
+    setAuthError(null)
+    setLoading(true)
+    try {
+      const response = await fetch('/api/v1/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+
+      // fetch no lanza error con 401: hay que revisar el status a mano
+      if (response.status === 401) {
+        setAuthError('Nombre de usuario o contraseña incorrectos')
+        return
+      }
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+
+      const data = await response.json() // { token, username }
+      logIn(data)
+      navigate('/', { replace: true })
+    } catch {
+      setAuthError('No se pudo conectar con el servidor, inténtalo de nuevo')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <Container size={420} py="xl">
@@ -33,7 +69,14 @@ const LoginPage = () => {
             key={form.key('password')}
             {...form.getInputProps('password')}
           />
-          <Button type="submit" fullWidth mt="lg">Entrar</Button>
+          {authError && (
+            <Alert color="red" variant="light" mt="md">
+              {authError}
+            </Alert>
+          )}
+          <Button type="submit" fullWidth mt="lg" loading={loading}>
+            Entrar
+          </Button>
         </form>
       </Paper>
     </Container>
