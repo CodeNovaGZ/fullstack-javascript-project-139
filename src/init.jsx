@@ -1,13 +1,16 @@
 import { MantineProvider } from '@mantine/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.jsx'
 
 // eslint-disable-next-line no-unused-vars -- socket se usará al conectar los mensajes en tiempo real
 const init = async (socket) => {
-  // aquí aparecerán la instancia de i18n, el cliente de peticiones y los stores
+  const queryClient = new QueryClient()
 
   return (
     <MantineProvider>
-      <App />
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
     </MantineProvider>
   )
 }
