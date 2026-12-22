@@ -20,7 +20,7 @@ const Chat = () => {
       </Box>
       <Divider my="sm" />
       <MessagesList messages={channelMessages} />
-      <MessageForm />
+      <MessageForm channelId={currentChannel?.id} />
     </>
   )
 }

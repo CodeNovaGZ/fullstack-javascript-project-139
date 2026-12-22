@@ -6,16 +6,19 @@ import { useChannels, useMessages } from '../api/queries.js'
 import ChannelsList from '../components/ChannelsList.jsx'
 import Chat from '../components/Chat.jsx'
 import useAuthStore from '../store/authStore.js'
+import useUiStore from '../store/uiStore.js'
 
 const MainPage = () => {
   const username = useAuthStore((state) => state.username)
   const logOut = useAuthStore((state) => state.logOut)
+  const isConnected = useUiStore((state) => state.isConnected)
   const queryClient = useQueryClient()
   const channelsQuery = useChannels()
   const messagesQuery = useMessages()
 
   const isLoading = channelsQuery.isPending || messagesQuery.isPending
-  const isError = channelsQuery.isError || messagesQuery.isError
+  // Si falla una recarga posterior, se siguen mostrando los datos del caché
+  const isError = channelsQuery.isLoadingError || messagesQuery.isLoadingError
 
   // Al salir se vacía el caché para no mostrar datos de la sesión anterior
   const handleLogOut = () => {
@@ -55,6 +58,11 @@ const MainPage = () => {
           <Button variant="light" onClick={handleLogOut}>Salir</Button>
         </Group>
       </Group>
+      {isConnected === false && (
+        <Alert color="yellow" variant="light" role="status">
+          Sin conexión, reconectando…
+        </Alert>
+      )}
       {renderContent()}
     </Flex>
   )

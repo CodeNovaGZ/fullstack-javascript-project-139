@@ -1,10 +1,26 @@
 import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App.jsx'
+import { addMessage, queryKeys, refreshQuery } from './api/queries.js'
+import useUiStore from './store/uiStore.js'
 
-// eslint-disable-next-line no-unused-vars -- socket se usará al conectar los mensajes en tiempo real
+const subscribe = (socket, queryClient) => {
+  const { setConnected } = useUiStore.getState()
+
+  socket.on('connect', () => {
+    setConnected(true)
+    // Socket.IO no reenvía los eventos perdidos durante un corte
+    refreshQuery(queryClient, queryKeys.channels)
+    refreshQuery(queryClient, queryKeys.messages)
+  })
+  socket.on('disconnect', () => setConnected(false))
+  socket.on('connect_error', () => setConnected(false))
+  socket.on('newMessage', (message) => addMessage(queryClient, message))
+}
+
 const init = async (socket) => {
   const queryClient = new QueryClient()
+  subscribe(socket, queryClient)
 
   return (
     <MantineProvider>
