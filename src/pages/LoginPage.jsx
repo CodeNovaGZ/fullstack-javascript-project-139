@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
-  Alert, Button, Container, Paper, PasswordInput, TextInput, Title,
+  Alert, Anchor, Button, Container, Paper, PasswordInput, Text, TextInput, Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import useAuthStore from '../store/authStore.js'
@@ -79,6 +79,10 @@ const LoginPage = () => {
           </Button>
         </form>
       </Paper>
+      <Text ta="center" size="sm" mt="md">
+        {'¿No tienes cuenta? '}
+        <Anchor component={Link} to="/signup" inherit>Regístrate</Anchor>
+      </Text>
     </Container>
   )
 }

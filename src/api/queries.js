@@ -80,28 +80,38 @@ export const useSendMessage = () => {
   })
 }
 
+// Mutación que ignora un nuevo envío mientras haya otro en curso con la misma key
+const useSingleMutation = (options) => {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({ networkMode: 'always', ...options })
+
+  // isPending llega con el siguiente render: un doble Enter rápido enviaría dos
+  // peticiones, así que se consulta el caché de mutaciones, que es inmediato
+  const mutate = (...args) => {
+    if (queryClient.isMutating({ mutationKey: options.mutationKey }) === 0) {
+      mutation.mutate(...args)
+    }
+  }
+
+  return { ...mutation, mutate }
+}
+
+export const useSignUp = () => useSingleMutation({
+  mutationKey: ['signup'],
+  mutationFn: ({ username, password }) => request('POST', '/signup', { username, password }),
+})
+
 // Identifica las mutaciones de canales para saber si hay alguna en curso
 export const channelMutationKey = ['channels']
 
 const useChannelMutation = (mutationFn, updateCache) => {
   const queryClient = useQueryClient()
 
-  const mutation = useMutation({
+  return useSingleMutation({
     mutationKey: channelMutationKey,
     mutationFn,
-    networkMode: 'always',
     onSuccess: (channel) => updateCache(queryClient, channel),
   })
-
-  // isPending llega con el siguiente render: un doble Enter rápido enviaría dos
-  // peticiones, así que se consulta el caché de mutaciones, que es inmediato
-  const mutate = (...args) => {
-    if (queryClient.isMutating({ mutationKey: channelMutationKey }) === 0) {
-      mutation.mutate(...args)
-    }
-  }
-
-  return { ...mutation, mutate }
 }
 
 export const useAddChannel = () => useChannelMutation(

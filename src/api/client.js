@@ -23,7 +23,7 @@ const request = async (method, path, body) => {
     logOut()
   }
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
+    throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status })
   }
 
   return response.json()
