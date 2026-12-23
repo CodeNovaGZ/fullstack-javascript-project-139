@@ -14,7 +14,7 @@ const MessagesList = ({ messages }) => {
   }, [lastMessageId])
 
   return (
-    <ScrollArea flex={1} py="sm" viewportRef={viewportRef}>
+    <ScrollArea flex={1} mih={0} py="sm" viewportRef={viewportRef}>
       {messages.map(({ id, username, body }) => (
         <Text key={id} mb={4} style={{ wordBreak: 'break-word' }}>
           <b>{username}</b>

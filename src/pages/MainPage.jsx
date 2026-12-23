@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useChannels, useMessages } from '../api/queries.js'
 import ChannelsList from '../components/ChannelsList.jsx'
 import Chat from '../components/Chat.jsx'
+import ChannelModal from '../components/modals/ChannelModal.jsx'
 import useAuthStore from '../store/authStore.js'
 import useUiStore from '../store/uiStore.js'
 
@@ -45,6 +46,7 @@ const MainPage = () => {
         <Paper withBorder p="md" flex={1} miw={0} display="flex" style={{ flexDirection: 'column' }}>
           <Chat />
         </Paper>
+        <ChannelModal />
       </Flex>
     )
   }

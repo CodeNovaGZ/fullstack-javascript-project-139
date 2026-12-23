@@ -27,21 +27,44 @@ export const refreshQuery = async (queryClient, queryKey) => {
   await queryClient.invalidateQueries({ queryKey })
 }
 
-// El autor recibe su mensaje dos veces (respuesta del POST y socket): se compara el id
-export const addMessage = (queryClient, message) => {
-  const queryKey = queryKeys.messages
-
+// Aplica al caché un cambio confirmado por el servidor. Si hay una carga en curso,
+// su respuesta podría no incluirlo: se piden los datos de nuevo
+const updateList = (queryClient, queryKey, update) => {
   if (queryClient.isFetching({ queryKey }) > 0) {
     refreshQuery(queryClient, queryKey)
     return
   }
 
-  queryClient.setQueryData(queryKey, (messages) => {
-    if (!messages || messages.some(({ id }) => id === message.id)) {
-      return messages
-    }
-    return [...messages, message]
-  })
+  queryClient.setQueryData(queryKey, (items) => items && update(items))
+}
+
+// El autor recibe cada cambio dos veces (respuesta HTTP y socket): se compara el id
+const appendUnique = (item) => (items) => (
+  items.some(({ id }) => id === item.id) ? items : [...items, item]
+)
+
+export const addMessage = (queryClient, message) => {
+  updateList(queryClient, queryKeys.messages, appendUnique(message))
+}
+
+export const addChannel = (queryClient, channel) => {
+  updateList(queryClient, queryKeys.channels, appendUnique(channel))
+}
+
+export const renameChannel = (queryClient, { id, name }) => {
+  updateList(queryClient, queryKeys.channels, (channels) => channels.map(
+    (channel) => (channel.id === id ? { ...channel, name } : channel),
+  ))
+}
+
+// El servidor borra también los mensajes del canal, sin avisar de cada uno
+export const removeChannel = (queryClient, { id }) => {
+  updateList(queryClient, queryKeys.channels, (channels) => channels.filter(
+    (channel) => channel.id !== id,
+  ))
+  updateList(queryClient, queryKeys.messages, (messages) => messages.filter(
+    ({ channelId }) => channelId !== id,
+  ))
 }
 
 export const useSendMessage = () => {
@@ -56,3 +79,42 @@ export const useSendMessage = () => {
     onSuccess: (message) => addMessage(queryClient, message),
   })
 }
+
+// Identifica las mutaciones de canales para saber si hay alguna en curso
+export const channelMutationKey = ['channels']
+
+const useChannelMutation = (mutationFn, updateCache) => {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationKey: channelMutationKey,
+    mutationFn,
+    networkMode: 'always',
+    onSuccess: (channel) => updateCache(queryClient, channel),
+  })
+
+  // isPending llega con el siguiente render: un doble Enter rápido enviaría dos
+  // peticiones, así que se consulta el caché de mutaciones, que es inmediato
+  const mutate = (...args) => {
+    if (queryClient.isMutating({ mutationKey: channelMutationKey }) === 0) {
+      mutation.mutate(...args)
+    }
+  }
+
+  return { ...mutation, mutate }
+}
+
+export const useAddChannel = () => useChannelMutation(
+  ({ name }) => request('POST', '/channels', { name }),
+  addChannel,
+)
+
+export const useRenameChannel = () => useChannelMutation(
+  ({ id, name }) => request('PATCH', `/channels/${id}`, { name }),
+  renameChannel,
+)
+
+export const useRemoveChannel = () => useChannelMutation(
+  ({ id }) => request('DELETE', `/channels/${id}`),
+  removeChannel,
+)

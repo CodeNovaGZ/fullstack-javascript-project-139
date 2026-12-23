@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react'
 import { Alert, Button, Group, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useSendMessage } from '../api/queries.js'
+import useUiStore from '../store/uiStore.js'
 
 const MessageForm = ({ channelId }) => {
   const inputRef = useRef(null)
   const { mutate, isPending, isError, isSuccess } = useSendMessage()
+  const isModalOpen = useUiStore((state) => state.modal.type !== null)
   const form = useForm({
     mode: 'controlled',
     initialValues: { body: '' },
@@ -19,6 +21,13 @@ const MessageForm = ({ channelId }) => {
       inputRef.current?.focus()
     }
   }, [isSuccess])
+
+  // Al cerrar una ventana modal, el foco vuelve al campo del mensaje
+  useEffect(() => {
+    if (!isModalOpen) {
+      inputRef.current?.focus()
+    }
+  }, [isModalOpen])
 
   const handleSubmit = () => {
     if (!canSend) {
@@ -44,7 +53,6 @@ const MessageForm = ({ channelId }) => {
           placeholder="Escribe un mensaje..."
           aria-label="Nuevo mensaje"
           autoComplete="off"
-          autoFocus
           readOnly={isPending}
           {...form.getInputProps('body')}
         />

@@ -15,12 +15,13 @@ const Chat = () => {
   return (
     <>
       <Box>
-        <Text fw={700}>{currentChannel ? `# ${currentChannel.name}` : ''}</Text>
+        <Text fw={700} truncate title={currentChannel?.name}>{currentChannel ? `# ${currentChannel.name}` : ''}</Text>
         <Text size="sm" c="dimmed">{`${channelMessages.length} mensajes`}</Text>
       </Box>
       <Divider my="sm" />
       <MessagesList messages={channelMessages} />
-      <MessageForm channelId={currentChannel?.id} />
+      {/* key: cada canal empieza con el formulario vacío y el foco en el campo */}
+      <MessageForm key={currentChannel?.id} channelId={currentChannel?.id} />
     </>
   )
 }
