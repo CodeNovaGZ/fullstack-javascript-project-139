@@ -1,6 +1,7 @@
 import {
   Alert, Center, Flex, Loader, Paper,
 } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import { useChannels, useMessages } from '../api/queries.js'
 import ChannelsList from '../components/ChannelsList.jsx'
 import Chat from '../components/Chat.jsx'
@@ -8,6 +9,7 @@ import ChannelModal from '../components/modals/ChannelModal.jsx'
 import useUiStore from '../store/uiStore.js'
 
 const MainPage = () => {
+  const { t } = useTranslation()
   const isConnected = useUiStore((state) => state.isConnected)
   const channelsQuery = useChannels()
   const messagesQuery = useMessages()
@@ -20,7 +22,7 @@ const MainPage = () => {
     if (isError) {
       return (
         <Alert color="red" variant="light">
-          No se pudieron cargar los datos del chat
+          {t('chat.loadError')}
         </Alert>
       )
     }
@@ -44,7 +46,7 @@ const MainPage = () => {
     <Flex direction="column" h="100%" p="md" gap="md">
       {isConnected === false && (
         <Alert color="yellow" variant="light" role="status">
-          Sin conexión, reconectando…
+          {t('chat.disconnected')}
         </Alert>
       )}
       {renderContent()}

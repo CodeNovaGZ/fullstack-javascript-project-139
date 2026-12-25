@@ -4,9 +4,11 @@ import {
   Alert, Anchor, Button, Container, Paper, PasswordInput, Text, TextInput, Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import useAuthStore from '../store/authStore.js'
 
 const LoginPage = () => {
+  const { t } = useTranslation()
   const logIn = useAuthStore((state) => state.logIn)
   const navigate = useNavigate()
   const [authError, setAuthError] = useState(null)
@@ -32,7 +34,7 @@ const LoginPage = () => {
 
       // fetch no lanza error con 401: hay que revisar el status a mano
       if (response.status === 401) {
-        setAuthError('Nombre de usuario o contraseña incorrectos')
+        setAuthError(t('login.errors.credentials'))
         return
       }
       if (!response.ok) {
@@ -43,7 +45,7 @@ const LoginPage = () => {
       logIn(data)
       navigate('/', { replace: true })
     } catch {
-      setAuthError('No se pudo conectar con el servidor, inténtalo de nuevo')
+      setAuthError(t('login.errors.connection'))
     } finally {
       setLoading(false)
     }
@@ -51,18 +53,18 @@ const LoginPage = () => {
 
   return (
     <Container size={420} py="xl">
-      <Title order={2} ta="center" mb="lg">Iniciar sesión</Title>
+      <Title order={2} ta="center" mb="lg">{t('login.title')}</Title>
       <Paper withBorder shadow="sm" p="lg" radius="md">
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <TextInput
-            label="Nombre de usuario"
+            label={t('login.username')}
             autoComplete="username"
             required
             key={form.key('username')}
             {...form.getInputProps('username')}
           />
           <PasswordInput
-            label="Contraseña"
+            label={t('login.password')}
             autoComplete="current-password"
             required
             mt="md"
@@ -75,13 +77,14 @@ const LoginPage = () => {
             </Alert>
           )}
           <Button type="submit" fullWidth mt="lg" loading={loading}>
-            Entrar
+            {t('login.submit')}
           </Button>
         </form>
       </Paper>
       <Text ta="center" size="sm" mt="md">
-        {'¿No tienes cuenta? '}
-        <Anchor component={Link} to="/signup" inherit>Regístrate</Anchor>
+        {t('login.noAccount')}
+        {' '}
+        <Anchor component={Link} to="/signup" inherit>{t('login.signupLink')}</Anchor>
       </Text>
     </Container>
   )

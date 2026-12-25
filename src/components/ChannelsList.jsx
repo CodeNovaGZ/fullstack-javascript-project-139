@@ -2,30 +2,33 @@ import { useEffect, useRef } from 'react'
 import {
   ActionIcon, Group, Menu, NavLink, ScrollArea, Title,
 } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import { useChannels } from '../api/queries.js'
 import useCurrentChannel from '../hooks/useCurrentChannel.js'
 import useUiStore from '../store/uiStore.js'
 
 const ChannelMenu = ({ id, name }) => {
+  const { t } = useTranslation()
   const openModal = useUiStore((state) => state.openModal)
 
   return (
     // returnFocus={false}: el foco lo toma la ventana modal
     <Menu position="bottom-end" returnFocus={false}>
       <Menu.Target>
-        <ActionIcon variant="subtle" color="gray" aria-label={`Gestionar canal ${name}`}>
+        <ActionIcon variant="subtle" color="gray" aria-label={t('channels.manage', { name })}>
           ⋮
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Item onClick={() => openModal('renaming', id)}>Renombrar</Menu.Item>
-        <Menu.Item color="red" onClick={() => openModal('removing', id)}>Eliminar</Menu.Item>
+        <Menu.Item onClick={() => openModal('renaming', id)}>{t('channels.rename')}</Menu.Item>
+        <Menu.Item color="red" onClick={() => openModal('removing', id)}>{t('channels.remove')}</Menu.Item>
       </Menu.Dropdown>
     </Menu>
   )
 }
 
 const ChannelsList = () => {
+  const { t } = useTranslation()
   const { data: channels = [] } = useChannels()
   const currentChannelId = useCurrentChannel()?.id
   const setCurrentChannel = useUiStore((state) => state.setCurrentChannel)
@@ -40,8 +43,8 @@ const ChannelsList = () => {
   return (
     <>
       <Group justify="space-between" wrap="nowrap" mb="sm">
-        <Title order={4}>Canales</Title>
-        <ActionIcon variant="light" aria-label="Añadir canal" onClick={() => openModal('adding')}>
+        <Title order={4}>{t('channels.title')}</Title>
+        <ActionIcon variant="light" aria-label={t('channels.add')} onClick={() => openModal('adding')}>
           +
         </ActionIcon>
       </Group>

@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { Alert, Button, Group, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import { useSendMessage } from '../api/queries.js'
 import useUiStore from '../store/uiStore.js'
 
 const MessageForm = ({ channelId }) => {
+  const { t } = useTranslation()
   const inputRef = useRef(null)
   const { mutate, isPending, isError, isSuccess } = useSendMessage()
   const isModalOpen = useUiStore((state) => state.modal.type !== null)
@@ -43,20 +45,20 @@ const MessageForm = ({ channelId }) => {
     <form onSubmit={form.onSubmit(handleSubmit)}>
       {isError && (
         <Alert color="red" variant="light" mb="xs">
-          No se pudo confirmar el envío. Revisa la conexión e inténtalo de nuevo
+          {t('messageForm.error')}
         </Alert>
       )}
       <Group gap="xs" wrap="nowrap">
         <TextInput
           ref={inputRef}
           flex={1}
-          placeholder="Escribe un mensaje..."
-          aria-label="Nuevo mensaje"
+          placeholder={t('messageForm.placeholder')}
+          aria-label={t('messageForm.label')}
           autoComplete="off"
           readOnly={isPending}
           {...form.getInputProps('body')}
         />
-        <Button type="submit" disabled={!canSend} loading={isPending}>Enviar</Button>
+        <Button type="submit" disabled={!canSend} loading={isPending}>{t('messageForm.submit')}</Button>
       </Group>
     </form>
   )

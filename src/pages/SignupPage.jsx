@@ -2,32 +2,38 @@ import {
   Alert, Anchor, Button, Container, Paper, PasswordInput, Text, TextInput, Title,
 } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSignUp } from '../api/queries.js'
 import useAuthStore from '../store/authStore.js'
 
-const REQUIRED = 'Campo obligatorio'
+const USERNAME_LENGTH = { min: 3, max: 20 }
+const PASSWORD_MIN = 6
 
-const validateUsernameLength = hasLength({ min: 3, max: 20 }, 'Debe tener entre 3 y 20 caracteres')
+const createValidate = (t) => {
+  const required = t('validation.required')
+  const validateUsernameLength = hasLength(USERNAME_LENGTH, t('validation.length', USERNAME_LENGTH))
 
-const validate = {
-  username: (value) => (value.trim() ? validateUsernameLength(value) : REQUIRED),
-  // Sin hasLength: recorta los espacios, que en una contraseña sí cuentan
-  password: (value) => {
-    if (!value) {
-      return REQUIRED
-    }
-    return value.length < 6 ? 'Debe tener al menos 6 caracteres' : null
-  },
-  confirmPassword: (value, { password }) => {
-    if (!value) {
-      return REQUIRED
-    }
-    return value !== password ? 'Las contraseñas no coinciden' : null
-  },
+  return {
+    username: (value) => (value.trim() ? validateUsernameLength(value) : required),
+    // Sin hasLength: recorta los espacios, que en una contraseña sí cuentan
+    password: (value) => {
+      if (!value) {
+        return required
+      }
+      return value.length < PASSWORD_MIN ? t('validation.passwordMin', { min: PASSWORD_MIN }) : null
+    },
+    confirmPassword: (value, { password }) => {
+      if (!value) {
+        return required
+      }
+      return value !== password ? t('validation.passwordsMismatch') : null
+    },
+  }
 }
 
 const SignupPage = () => {
+  const { t } = useTranslation()
   const logIn = useAuthStore((state) => state.logIn)
   const navigate = useNavigate()
   const { mutate, isPending, error } = useSignUp()
@@ -35,7 +41,7 @@ const SignupPage = () => {
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: { username: '', password: '', confirmPassword: '' },
-    validate,
+    validate: createValidate(t),
   })
 
   const isUsernameTaken = error?.status === 409
@@ -48,7 +54,7 @@ const SignupPage = () => {
       },
       onError: ({ status }) => {
         if (status === 409) {
-          form.setFieldError('username', 'Username already taken')
+          form.setFieldError('username', t('signup.errors.usernameTaken'))
           form.getInputNode('username')?.focus()
         }
       },
@@ -59,11 +65,11 @@ const SignupPage = () => {
 
   return (
     <Container size={420} py="xl">
-      <Title order={2} ta="center" mb="lg">Registro</Title>
+      <Title order={2} ta="center" mb="lg">{t('signup.title')}</Title>
       <Paper withBorder shadow="sm" p="lg" radius="md">
         <form onSubmit={form.onSubmit(handleSubmit, focusFirstError)}>
           <TextInput
-            label="Nombre de usuario"
+            label={t('signup.username')}
             autoComplete="username"
             withAsterisk
             autoFocus
@@ -72,7 +78,7 @@ const SignupPage = () => {
             {...form.getInputProps('username')}
           />
           <PasswordInput
-            label="Contraseña"
+            label={t('signup.password')}
             autoComplete="new-password"
             withAsterisk
             mt="md"
@@ -81,7 +87,7 @@ const SignupPage = () => {
             {...form.getInputProps('password')}
           />
           <PasswordInput
-            label="Confirma la contraseña"
+            label={t('signup.confirmPassword')}
             autoComplete="new-password"
             withAsterisk
             mt="md"
@@ -91,17 +97,18 @@ const SignupPage = () => {
           />
           {error && !isUsernameTaken && (
             <Alert color="red" variant="light" mt="md">
-              No se pudo completar el registro, inténtalo de nuevo
+              {t('signup.errors.failed')}
             </Alert>
           )}
           <Button type="submit" fullWidth mt="lg" loading={isPending}>
-            Registrarse
+            {t('signup.submit')}
           </Button>
         </form>
       </Paper>
       <Text ta="center" size="sm" mt="md">
-        {'¿Ya tienes cuenta? '}
-        <Anchor component={Link} to="/login" inherit>Inicia sesión</Anchor>
+        {t('signup.hasAccount')}
+        {' '}
+        <Anchor component={Link} to="/login" inherit>{t('signup.loginLink')}</Anchor>
       </Text>
     </Container>
   )

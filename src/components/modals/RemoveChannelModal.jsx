@@ -1,7 +1,9 @@
 import { Alert, Button, Group, Text } from '@mantine/core'
+import { Trans, useTranslation } from 'react-i18next'
 import { useRemoveChannel } from '../../api/queries.js'
 
 const RemoveChannelModal = ({ channel, onClose }) => {
+  const { t } = useTranslation()
   const { mutate, isPending, isError } = useRemoveChannel()
 
   const handleSubmit = (event) => {
@@ -12,18 +14,20 @@ const RemoveChannelModal = ({ channel, onClose }) => {
   return (
     <form onSubmit={handleSubmit}>
       <Text style={{ overflowWrap: 'anywhere' }}>
-        {'¿Eliminar '}
-        <b>{`# ${channel.name}`}</b>
-        {' y todos sus mensajes? Esta acción no se puede deshacer.'}
+        <Trans
+          i18nKey="modals.removing.confirm"
+          values={{ name: channel.name }}
+          components={{ b: <b /> }}
+        />
       </Text>
       {isError && (
         <Alert color="red" variant="light" mt="md">
-          No se pudo eliminar el canal. Revisa la conexión e inténtalo de nuevo
+          {t('modals.removing.error')}
         </Alert>
       )}
       <Group justify="flex-end" mt="lg">
-        <Button variant="default" disabled={isPending} onClick={onClose}>Cancelar</Button>
-        <Button type="submit" color="red" loading={isPending} data-autofocus>Eliminar</Button>
+        <Button variant="default" disabled={isPending} onClick={onClose}>{t('modals.cancel')}</Button>
+        <Button type="submit" color="red" loading={isPending} data-autofocus>{t('modals.removing.submit')}</Button>
       </Group>
     </form>
   )

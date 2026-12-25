@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useRenameChannel } from '../../api/queries.js'
 import ChannelNameForm from './ChannelNameForm.jsx'
 
 const RenameChannelModal = ({ channel, onClose }) => {
+  const { t } = useTranslation()
   const { mutate, isPending, isError } = useRenameChannel()
 
   const handleSubmit = (name) => {
@@ -15,7 +17,7 @@ const RenameChannelModal = ({ channel, onClose }) => {
   return (
     <ChannelNameForm
       channel={channel}
-      submitLabel="Renombrar"
+      submitLabel={t('modals.renaming.submit')}
       isPending={isPending}
       isError={isError}
       onSubmit={handleSubmit}

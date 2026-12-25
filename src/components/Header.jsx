@@ -2,10 +2,12 @@ import {
   Anchor, Button, Group, Text,
 } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import useAuthStore from '../store/authStore.js'
 
 const Header = () => {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const logOut = useAuthStore((state) => state.logOut)
@@ -27,12 +29,12 @@ const Header = () => {
       style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
     >
       <Anchor component={Link} to="/" fw={700} size="lg" c="inherit" style={{ whiteSpace: 'nowrap' }}>
-        Hexlet Chat
+        {t('header.brand')}
       </Anchor>
       {token && (
         <Group gap="sm" wrap="nowrap" miw={0}>
           <Text c="dimmed" truncate>{username}</Text>
-          <Button variant="light" flex="none" onClick={handleLogOut}>Log out</Button>
+          <Button variant="light" flex="none" onClick={handleLogOut}>{t('header.logOut')}</Button>
         </Group>
       )}
     </Group>
